@@ -1,0 +1,19 @@
+/* theme2.css */
+body {
+    background-color: #282c34;  /* Dark background */
+    color: #fff;  /* Light text */
+    font-family: 'Roboto', sans-serif;
+}
+
+button {
+    background-color: #ff9800;  /* Orange button */
+    color: white;
+}
+
+.navbar {
+    background-color: #1c1c1c;  /* Darker navbar */
+}
+
+a {
+    color: #ff9800;  /* Orange links */
+}

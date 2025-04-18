@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="max-w-4xl mx-auto mt-8 p-4 bg-white text-black shadow-md rounded-lg ">
+        
+        <div class="flex justify-between">
+            <h1 class="text-3xl font-bold mb-6">Coin History</h1>
+            <a href="{% url 'dashboard' %}">Go Dashboard</a>
+        </div>
+        
+        {% if history %}
+            <ul class="space-y-4">
+                {% for record in history %}
+                    <li class="p-4 border rounded-md hover:shadow-md">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h2 class="text-xl font-semibold">
+                                    {% if record.coin_type == "reward" %}
+                                        <span class="text-green-600">+{{ record.amount }} Coins</span>
+                                    {% else %}
+                                        <span class="text-red-600">-{{ record.amount }} Coins</span>
+                                    {% endif %}
+                                </h2>
+                                <p class="text-gray-600">
+                                    {% if record.source %}
+                                        <span>Source: {{ record.source }}</span>
+                                    {% else %}
+                                        <span>Source: Unknown</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="text-gray-500 text-sm">
+                                {{ record.timestamp|date:"d M Y, H:i" }}
+                            </div>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-gray-600">No coin history found.</p>
+        {% endif %}
+    </div>
+{% endblock %}

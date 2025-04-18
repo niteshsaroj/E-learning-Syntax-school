@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Backend Code Editor{% endblock %}
+
+{% block content %}
+
+<p class="text-sm p-5"><a href="{% url 'compiler' %}">🔙 Back to Code Editor</a> > Backend Editor</p>
+
+<section class="min-h-screen flex flex-col items-center p-6 ">
+    <h1 class="text-4xl font-bold text-blue-400 mb-4 py-10">Backend Code Editor</h1>
+
+    <div id="languageError" class="hidden w-full max-w-4xl mt-6 p-4 bg-red-900 text-white rounded-lg shadow">
+        <h2 class="text-xl font-semibold text-red-400">Language Mismatch Error:</h2>
+        <pre class="bg-black p-3 rounded text-red-500 border border-gray-700" id="errorText"></pre>
+    </div>
+
+    <div class="md:flex w-full gap-10 md:justify-evenly">
+        <form id="codeForm" method="POST" class="md:w-3/4 w-full max-w-4xl bg-gray-800 p-6 rounded-lg shadow-lg">
+            {% csrf_token %}
+        
+            <div class="flex items-center mb-4">
+                <label for="language" class="block text-lg font-semibold mr-2 text-white">Select Language:</label>
+                <select name="language" id="language" class="p-2 border rounded bg-gray-700 text-white">
+                    <option value="python" {% if selected_language == "python" %}selected{% endif %}>Python</option>
+                    <option value="c" {% if selected_language == "c" %}selected{% endif %}>C</option>
+                    <option value="cpp" {% if selected_language == "cpp" %}selected{% endif %}>C++</option>
+                    <option value="java" {% if selected_language == "java" %}selected{% endif %}>Java</option>
+                </select>
+            </div>
+        
+            <div class="border border-gray-700 rounded overflow-hidden">
+                <textarea name="code" id="code">{{ user_code }}</textarea>
+            </div>
+        
+            <div class="flex justify-between mt-4">
+                <button type="submit" id="runButton"
+                    class="bg-green-500 text-white px-6 py-2 rounded hover:bg-green-600 transition">Run</button>
+                <button type="button" id="clear-btn"
+                    class="bg-red-500 text-white px-6 py-2 rounded hover:bg-red-600 transition">Clear</button>
+            </div>
+        </form>
+
+        {% if output or error %}
+        <div class="md:w-2/6 w-full max-w-4xl p-4 bg-gray-950 rounded-lg shadow">
+            <h2 class="text-xl font-semibold text-green-400 my-5">Output:</h2>
+            <pre class="bg-black p-3 rounded text-green-500 border border-gray-700 ">{{ output }}</pre>
+
+            {% if error %}
+            <h2 class="text-xl font-semibold text-red-400 mt-4">Errors:</h2>
+            <pre class="bg-black p-3 rounded text-red-500 border border-gray-700 overflow-x-scroll">{{ error }}</pre>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+
+<!-- CodeMirror CSS & JS -->
+
+
+<script>
+    // Initialize CodeMirror
+    var editor = CodeMirror.fromTextArea(document.getElementById("code"), {
+        mode: "text/x-python",  // Default language
+        theme: "dracula",       // Dark theme
+        lineNumbers: true,      
+        matchBrackets: true,    
+        autoCloseBrackets: true
+    });
+
+    // Change CodeMirror mode based on selected language
+    document.getElementById("language").addEventListener("change", function() {
+        let language = this.value;
+        let mode = "text/x-python";  
+
+        if (language === "c" || language === "cpp") mode = "text/x-c++src";
+        if (language === "java") mode = "text/x-java";
+        editor.setOption("mode", mode);
+    });
+
+    // Clear Button
+    document.getElementById("clear-btn").addEventListener("click", function () {
+        editor.setValue("");  
+        document.getElementById("languageError").classList.add("hidden");  
+    });
+
+    // Form Submission & Error Handling
+    document.getElementById("codeForm").addEventListener("submit", function (event) {
+        let language = document.getElementById("language").value;
+        let code = editor.getValue().trim();
+        let errorBox = document.getElementById("languageError");
+        let errorText = document.getElementById("errorText");
+
+        if (!language || code === "") {
+            event.preventDefault();
+            alert("Please select a language and enter your code before running!");
+        }
+
+        // Detect incorrect syntax
+        let pythonSyntax = /def |import |print\(/;
+        let cppSyntax = /#include\s*<.*>|std::/;
+        let javaSyntax = /public\s+class\s+\w+\s*{|\bSystem\.out\.println\(/;
+        let cSyntax = /#include\s*<.*>|int\s+main\s*\(\)/;
+        let isMismatch = false;
+
+        if (language === "python" && (cppSyntax.test(code) || javaSyntax.test(code) || cSyntax.test(code))) {
+            isMismatch = true;
+            errorText.textContent = "It looks like you're trying to write C, C++, or Java code while Python is selected.";
+        }
+        else if (language === "cpp" && (pythonSyntax.test(code) || javaSyntax.test(code) || cSyntax.test(code))) {
+            isMismatch = true;
+            errorText.textContent = "It looks like you're trying to write Python, Java, or C code while C++ is selected.";
+        }
+        else if (language === "java" && (pythonSyntax.test(code) || cppSyntax.test(code) || cSyntax.test(code))) {
+            isMismatch = true;
+            errorText.textContent = "It looks like you're trying to write Python, C++, or C code while Java is selected.";
+        }
+        else if (language === "c" && (pythonSyntax.test(code) || cppSyntax.test(code) || javaSyntax.test(code))) {
+            isMismatch = true;
+            errorText.textContent = "It looks like you're trying to write Python, C++, or Java code while C is selected.";
+        }
+
+        if (isMismatch) {
+            event.preventDefault();
+            errorBox.classList.remove("hidden");
+        } else {
+            errorBox.classList.add("hidden");
+        }
+    });
+</script>
+
+{% endblock %}

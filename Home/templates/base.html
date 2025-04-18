@@ -1,0 +1,159 @@
+{% load static tailwind_tags %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>{% block title %}Syntax School{% endblock%}</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta rel="icon" href="icon.png" type="image/png">
+    {% tailwind_css %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/theme/dracula.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/theme/eclipse.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/Toastify/1.11.1/Toastify.min.css" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/addon/edit/closetag.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Toastify/1.11.1/Toastify.min.js"></script>
+
+
+
+
+    {% with theme=user.userprofile.active_theme %}
+    {% if theme %}
+        <link rel="stylesheet" href="{% static 'themes/' %}{{ theme.name }}.css">
+        <style>
+            body {
+                background-color: {{ theme.background_color }}!important;
+                color: {{ theme.text_color }}!important;
+            }
+            .navbar {
+                background-color: {{ theme.nav_color|default:'#142850' }};
+                color: white;
+            }
+            .footer {
+                background-color: {{ theme.footer_color|default:'#142850' }};
+                color: white;
+            }
+        </style>
+    {% else %}
+        <link rel="stylesheet" href="{% static 'themes/default.css' %}">
+        <style>
+            body {
+                background-color: #ffffff;
+                color: #000000;
+            }
+            .navbar, .footer {
+                background-color: #142850;
+                color: white;
+            }
+        </style>
+    {% endif %}
+{% endwith %}
+
+    {% block head %}
+    <link rel="stylesheet" href="{% static 'styles/main.css' %}">
+    {% if user.userprofile.active_theme %}
+    <link rel="stylesheet" href="{% static 'themes/' %}{{ user.userprofile.active_theme.name }}.css">
+    {% endif %}
+    {% endblock %}
+</head>
+
+<body class="dark:bg-black dark:text-white">
+
+    <!-- Loader Wrapper -->
+    <div id="loader" class="flex items-center justify-center w-screen h-full bg-white fixed top-0 left-0 z-50">
+        <dotlottie-player src="https://lottie.host/5c21e302-c59f-44e8-bebd-c8cd75095a9a/hWe72pzvkD.lottie"
+            background="transparent" speed="1" style="width: 300px; height: 300px" loop autoplay></dotlottie-player>
+    </div>
+
+    {% include 'navbar.html' %}
+
+   {% if messages %}
+    <div class="fixed top-14 text-center py-2 w-full">
+        {% for message in messages %}
+            <div class="popup-message text-center px-4 py-3 rounded shadow-md
+                        {% if message.tags == 'error' %}
+                            bg-red-100 text-red-700
+                        {% else %}
+                            bg-green-100 text-green-700
+                        {% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+    
+
+    {% block content %}{% endblock %}
+
+    {% include 'footer.html' %}
+
+    <script src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs" type="module"></script>
+    <script src="{% static 'js/navbar.js' %}"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/compiler.js' %}"></script>
+    <script src="{% static 'js/lesson.js' %}"></script>
+
+    <script>
+        // Toggle dark mode based on localStorage or system preference
+        if (localStorage.theme === 'dark' || 
+            (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        function toggleDarkMode() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+
+
+        // error messagge
+
+        document.addEventListener("DOMContentLoaded", function () {
+        const popups = document.querySelectorAll('.popup-message');
+        
+        if (popups.length > 0) {
+            // Play sound only when messages exist
+            const notificationSound = new Audio("{% static 'sounds/sound1.ogg' %}");
+            notificationSound.play().catch(() => {
+                // Autoplay might be blocked on some browsers – ignore the error
+            });
+
+            // Auto-hide popups after 5 seconds
+            setTimeout(() => {
+                popups.forEach(popup => {
+                    popup.classList.add('opacity-0');
+                    setTimeout(() => popup.remove(), 300); // Wait for fade-out
+                });
+            }, 5000);
+        }
+    });
+    </script>
+
+</body>
+
+</html>

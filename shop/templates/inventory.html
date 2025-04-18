@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Inventory{% endblock%}
+{% block content %}
+<div class="max-w-6xl mx-auto py-10 px-4 h-screen">
+    <h1 class="text-4xl font-bold text-center mb-6">🎒 Your Inventory</h1>
+
+    <div class="flex justify-center mb-8">
+        <a href="{% url 'shop' %}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full text-sm font-semibold shadow-md transition-all duration-300">
+            ← Go Back to Shop
+        </a>
+    </div>
+
+    {% if inventory %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {% for item in inventory %}
+        <div class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl p-5 hover:shadow-2xl transition duration-300 border border-gray-200 dark:border-gray-700">
+            <img src="{{ item.item.preview_image.url }}" alt="{{ item.item.name }}" class="w-full h-40 object-cover rounded-xl mb-4">
+            <h2 class="text-xl font-bold text-gray-800 dark:text-white">{{ item.item.name }}</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-300 mb-3">🗓️ Purchased on: {{ item.acquired_at|date:"M d, Y" }}</p>
+            <a href="{{ item.item.zip_file.url }}" class="bg-green-600 hover:bg-green-700 text-white w-full inline-block text-center px-4 py-2 rounded-xl font-semibold transition duration-200" download>
+                ⬇️ Download Zip
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-gray-500 mt-10 text-lg">😔 You haven't purchased any items yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

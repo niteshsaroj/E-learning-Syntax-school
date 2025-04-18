@@ -1,0 +1,41 @@
+/* Cyber Pulse Theme */
+
+body {
+  @apply bg-black text-white font-['Orbitron'];
+}
+
+/* Navbar */
+.navbar {
+  @apply bg-gradient-to-r from-[#0f0c29] via-[#302b63] to-[#24243e] shadow-xl border-b border-blue-400;
+}
+
+/* Buttons */
+.btn {
+  @apply border-2 border-neon-pink text-neon-pink px-4 py-2 rounded-xl font-semibold transition-all duration-300 hover:bg-neon-pink hover:text-black shadow-neon;
+}
+
+/* Links */
+a {
+  @apply text-blue-400 hover:text-pink-400 transition duration-300;
+}
+
+/* Cards */
+.card {
+  @apply bg-[#111] border border-blue-500/30 shadow-lg p-6 rounded-2xl hover:scale-105 transition-transform;
+}
+
+/* Shadows + Glow */
+.shadow-neon {
+  box-shadow: 0 0 15px rgba(255, 0, 255, 0.5), 0 0 10px rgba(0, 255, 255, 0.3);
+}
+
+/* Custom Colors */
+.text-neon-pink {
+  color: #ff00ff;
+}
+.bg-neon-pink {
+  background-color: #ff00ff;
+}
+.border-neon-pink {
+  border-color: #ff00ff;
+}

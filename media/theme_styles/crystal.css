@@ -1,0 +1,88 @@
+/* Crystal Luxe Theme */
+body {
+  background-color: #f9f9f9; /* Light background for a clean, fresh look */
+  color: #333; /* Dark text color for contrast */
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Navbar */
+.navbar {
+  background: linear-gradient(to right, #ffffff, #e0e0e0, #b0b0b0); /* Soft white to silver gradient */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+  border-bottom: 2px solid #d4af37; /* Gold border for a touch of elegance */
+}
+
+/* Buttons */
+.btn {
+  border: 2px solid #d4af37; /* Gold border */
+  color: #d4af37; /* Gold text */
+  padding: 0.75rem 1.5rem;
+  border-radius: 1.25rem; /* Rounded corners for a smooth look */
+  font-weight: 700;
+  transition: all 0.3s ease;
+  background-color: transparent; /* Transparent background */
+}
+
+.btn:hover {
+  background-color: #d4af37; /* Gold background on hover */
+  color: white; /* White text on hover */
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3); /* Subtle gold glow */
+}
+
+/* Links */
+a {
+  color: #d4af37; /* Gold color */
+  transition: color 0.3s ease;
+}
+
+a:hover {
+  color: #b48e0d; /* Slightly darker gold on hover */
+}
+
+/* Cards */
+.card {
+  background-color: #ffffff; /* Clean white background for cards */
+  border: 1px solid #d4af37; /* Gold border around cards */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); /* Soft shadow for card depth */
+  padding: 2rem;
+  border-radius: 1.5rem;
+  transition: transform 0.3s ease;
+}
+
+.card:hover {
+  transform: scale(1.05); /* Slight scale effect for hover */
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); /* Enhanced shadow on hover */
+}
+
+/* Footer */
+.footer {
+  background: linear-gradient(to right, #ffffff, #f0f0f0, #d8d8d8); /* Subtle gradient */
+  border-top: 2px solid #d4af37; /* Gold border at top */
+  padding: 2rem 0;
+  text-align: center;
+}
+
+.footer a {
+  color: #d4af37; /* Gold links */
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer a:hover {
+  color: #b48e0d; /* Darker gold on hover */
+}
+
+/* Responsive Design for Mobile */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 1rem 2rem;
+  }
+
+  .btn {
+    padding: 0.5rem 1.25rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+}

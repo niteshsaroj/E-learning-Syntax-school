@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock%}
+{% block content %}
+
+<div class="flex flex-col md:flex-row min-h-screen">
+    <!-- Sidebar -->
+    <div class="shadow-md md:w-1/4 w-full p-6 flex flex-col items-center border-r border-gray-200">
+        <h1 class="text-4xl font-bold text-blue-600 mb-8">DASHBOARD</h1>
+
+        <!-- Profile Picture -->
+        <div class="w-36 h-36 mb-6 relative">
+            <img src="{{ user.userprofile.profile_pic.url }}" alt="Profile Picture"
+                class="rounded-full w-full h-full object-cover border-4 border-amber-400 shadow-lg">
+        </div>
+
+        <!-- User Info -->
+        <h2 class="text-xl font-semibold text-gray-700 mb-1">User: {{ user.username }}</h2>
+        <p class="text-gray-500 mb-4">{{ user.email }}</p>
+
+        {% if user.userprofile.bio %}
+            <p class="text-gray-600 bg-gray-100 p-3 rounded-lg shadow-md whitespace-normal2 mb-6">
+                {{ user.userprofile.bio }}
+            </p>
+        {% endif %}
+
+        {% if user == request.user %}
+            <!-- Edit Profile Button -->
+            <button onclick="openModal()"
+                class="w-full bg-blue-500 text-white py-2 rounded-md shadow-md hover:bg-blue-600 mb-4 transition">
+                Edit Profile
+            </button>
+
+            <!-- Logout Button -->
+            <button onclick="window.location.href='/logout/'"
+                class="w-full bg-red-500 text-white py-2 rounded-md shadow-md hover:bg-red-600 transition">
+                Log Out
+            </button>
+        {% endif %}
+    </div>
+
+    <!-- Main Content -->
+    <div class="md:w-3/4 w-full p-8">
+        <div class="flex flex-col md:flex-row md:justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold pb-5">Welcome!</h1>
+            <p class="border-2 p-2 rounded cursor-default"><strong>🪙Reward Coins :</strong> {{ reward_coins }}</p> 
+            {% if user == request.user %}
+                <h2 class="bg-yellow-100 text-yellow-700 border border-yellow-500 rounded-full px-4 py-2 mt-4 md:mt-0">
+                    Leaderboard Rank: {{ user_rank|default:"N/A" }}
+                </h2>
+            {% endif %}
+        </div>
+
+        
+
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold  mb-4">Topic Progress</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for progress in in_progress %}
+                    <div class="p-6 rounded-lg shadow-md flex items-center space-x-4">
+                        <div>
+                            {% if progress.topic.image %}
+                                <img src="{{ progress.topic.image.url }}" alt="{{ progress.topic.name }}"
+                                    class="w-20 h-20  object-cover ">
+                            {% else %}
+                                <div
+                                    class="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                                    No Image
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold">{{ progress.topic.name }}</h3>
+                            <p class="text-blue-500 text-xl font-bold">{{ progress.progress_percentage|floatformat:0 }}%</p>
+                            <p class="text-green-600">In progress</p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>No topics in progress.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <h2 class="text-2xl font-bold mb-4">Topic Completed</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for progress in completed %}
+                    <div class="p-6 rounded-lg shadow-md flex items-center space-x-4">
+                        <div>
+                            {% if progress.topic.image %}
+                                <img src="{{ progress.topic.image.url }}" alt="{{ progress.topic.name }}"
+                                    class="w-20 h-20 object-cover shadow">
+                            {% else %}
+                                <div
+                                    class="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                                    No Image
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold">{{ progress.topic.name }}</h3>
+                            <p class="text-green-500 text-xl font-bold">100%</p>
+                            <p class="text-green-600">Completed</p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>No completed topics yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="md:flex md:justify-between items-center p-5 text-center">
+            <p class="text-2xl font-bold text-gray-500">Last login: {{ last_login|date:"F j, Y" }}</p>
+            <strong><a href="{% url 'theme_store' %}" class="inline-block bg-purple-500 hover:bg-purple-600 transition text-white font-semibold px-6 py-3 rounded-xl">Browse Themes</a></strong>
+        </div>
+    </div>
+</div>
+
+<div id="profileModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md mx-4 md:mx-0 relative">
+        
+        <h2 class="text-2xl font-semibold mb-4 text-center">Edit Profile</h2>
+
+        <form method="POST" enctype="multipart/form-data" action="{% url 'update_profile' %}">
+            {% csrf_token %}
+
+            <!-- Profile Picture Upload -->
+            <div class="mb-4 text-center">
+                <label for="profile_pic" class="cursor-pointer inline-block">
+                    <img id="profilePreview" class="w-24 h-24 mx-auto rounded-full border-4 border-gray-300 object-cover"
+                        src="{{ user.userprofile.profile_pic.url }}" alt="Profile Picture">
+                </label>
+                <input type="file" name="profile_pic" id="profile_pic" class="hidden" onchange="previewImage(event)">
+                <p class="text-sm text-gray-500 mt-2">Click image to change</p>
+
+                <!-- Remove Profile Picture Button -->
+                <button type="submit" name="remove_pic" value="1"
+                    class="mt-2 bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition">
+                    Remove Picture
+                </button>
+            </div>
+
+            <!-- Name Field -->
+            <div class="mb-4">
+                <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
+                <input type="text" name="name" id="name" value="{{ user.first_name }}"
+                    class="w-full p-2 border text-black rounded-md focus:ring focus:ring-blue-200 focus:outline-none">
+            </div>
+
+            <!-- Email Field -->
+            <div class="mb-4">
+                <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                <input type="email" name="email" id="email" value="{{ user.email }}"
+                    class="w-full p-2 border text-black rounded-md focus:ring focus:ring-blue-200 focus:outline-none">
+            </div>
+
+            <!-- Bio Field -->
+            <div class="mb-4">
+                <label for="bio" class="block text-sm font-medium text-gray-700">Bio</label>
+                <textarea name="bio" id="bio"
+                    class="w-full p-2 border text-black rounded-md focus:ring focus:ring-blue-200 focus:outline-none">{{ user.userprofile.bio }}</textarea>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal()"
+                    class="bg-gray-500 px-4 py-2 rounded-md text-white hover:bg-gray-600 transition focus:outline-none">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="bg-blue-600 px-4 py-2 rounded-md text-white hover:bg-blue-700 transition focus:outline-none">
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- JavaScript for Modal & Image Preview -->
+<script>
+    function openModal() {
+        document.getElementById('profileModal').classList.remove('hidden');
+        document.querySelector('body').classList.add('overflow-hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('profileModal').classList.add('hidden');
+        document.querySelector('body').classList.remove('overflow-hidden');
+    }
+
+    function previewImage(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function () {
+                document.getElementById('profilePreview').src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Close modal when clicking outside of it
+    window.addEventListener('click', function (event) {
+        const modal = document.getElementById('profileModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+</script>
+
+{% endblock %}

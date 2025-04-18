@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Quiz{% endblock%}
+{% block content %}
+<div class="bg-gradient-to-br from-white to-blue-50 dark:from-gray-900 dark:to-gray-800 min-h-screen py-16 px-4">
+    <div class="container mx-auto text-center">
+        <h1 class="text-5xl font-bold">
+            Welcome to <span class="text-yellow-300">Syntax School</span> Quizzes!
+        </h1>
+        <p class="text-lg  m-12">
+            Choose a quiz category and test your knowledge. Earn certificates and show off your skills!
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for quiz_type in types %}
+                <div class=" bg-white dark:bg-gray-800 bg-opacity-80 dark:bg-opacity-80 shadow-lg rounded-2xl p-6 backdrop-blur-md border border-gray-300 dark:border-gray-700 transform transition duration-300 hover:scale-105 hover:shadow-2xl overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-r from-blue-500 to-bgcolor opacity-0 group-hover:opacity-10 rounded-lg transition-opacity duration-300"></div>
+                    <h2 class="text-3xl font-bold  mb-4">{{ quiz_type.name }}</h2>
+                    <p class=" mb-6">
+                        Master your skills in <strong>{{ quiz_type.name }}</strong> and earn a certificate.
+                    </p>
+                    <a href="{% url 'quiz_start' quiz_type.id %}" 
+                       class="inline-block bg-blue-700 font-bold py-2 px-6 rounded-full shadow-lg 
+                       hover:shadow-2xl transition-transform transform hover:translate-y-1 focus:outline-none focus:ring-4 focus:ring-purple-300">
+                        Start Quiz
+                    </a>
+                </div>
+            {% empty %}
+                <p class="col-span-3 text-lg font-semibold">
+                    No quiz types available at the moment. Check back later!
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

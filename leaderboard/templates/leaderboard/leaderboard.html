@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Leaderboard{% endblock%}
+{% block content %}
+<div class="container mx-auto px-4 py-20 animate-fadeIn">
+    <h1 class="text-3xl sm:text-5xl font-extrabold text-center mb-10 text-blue-600 dark:text-blue-400 transition-all duration-700">
+        🏆 Syntax School Leaderboard
+    </h1>
+
+    <div class="relative overflow-x-auto shadow-2xl rounded-lg bg-gradient-to-br from-white to-blue-50 dark:from-gray-800 dark:to-gray-900">
+        <table class="w-full table-auto min-w-[640px]">
+            <thead>
+                <tr class="bg-blue-600 text-white text-center text-base sm:text-lg">
+                    <th class="py-3 sm:py-4 px-4 sm:px-6 font-semibold">Rank</th>
+                    <th class="py-3 sm:py-4 px-4 sm:px-6 font-semibold">Profile</th>
+                    <th class="py-3 sm:py-4 px-4 sm:px-6 font-semibold">User</th>
+                    <th class="py-3 sm:py-4 px-4 sm:px-6 font-semibold">Coins</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in leaderboard %}
+                <tr class="transition-transform duration-300 hover:bg-blue-100 dark:hover:bg-gray-700 hover:scale-[1.01]">
+                    <!-- Rank -->
+                    <td class="py-3 sm:py-4 px-4 sm:px-6 text-center font-bold text-lg">
+                        {% if forloop.counter == 1 %}
+                            <span class="text-3xl animate-pulse text-yellow-500">🥇</span>
+                        {% elif forloop.counter == 2 %}
+                            <span class="text-3xl animate-pulse text-gray-400">🥈</span>
+                        {% elif forloop.counter == 3 %}
+                            <span class="text-3xl animate-pulse text-amber-600">🥉</span>
+                        {% else %}
+                            <span class="text-gray-700 dark:text-gray-300">{{ forloop.counter }}</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Profile -->
+                    <td class="py-3 sm:py-4 px-4 sm:px-6 flex justify-center">
+                        <a href="{{ user.dashboard_url }}">
+                            <img class="h-12 w-12 sm:h-16 sm:w-16 rounded-full border-4 border-blue-500 shadow-lg transform hover:scale-110 hover:shadow-xl transition-all duration-300 ease-in-out"
+                                 src="{{ user.profile_pic }}"
+                                 alt="{{ user.username }}">
+                        </a>
+                    </td>
+
+                    <!-- Username -->
+                    <td class="py-3 sm:py-4 px-4 sm:px-6 text-center">
+                        <a href="{{ user.dashboard_url }}"
+                           class="text-blue-500 dark:text-blue-300 font-semibold text-base sm:text-xl transition hover:text-blue-700 dark:hover:text-blue-500 hover:underline">
+                            {{ user.username }}
+                        </a>
+                    </td>
+
+                    <!-- Coins -->
+                    <td class="py-3 sm:py-4 px-4 sm:px-6 text-center font-bold text-lg sm:text-2xl">
+                        <span class="text-green-600 dark:text-green-400 drop-shadow-glow">
+                            {{ user.total_coins }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-10 text-gray-500 dark:text-gray-400 text-lg sm:text-xl">
+                        No users on the leaderboard yet. Complete lessons to earn coins!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

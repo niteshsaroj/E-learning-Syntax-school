@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Themes{% endblock%}
+{% block content %}
+<div class="max-w-5xl mx-auto py-10 px-4">
+    <p class="text-sm text-blue-600 dark:text-blue-300 mb-4">
+        <a href="{% url 'syntax_store' %}" class="text-yellow-400 font-bold">Syntax Store</a> > <span class="font-semibold">Theme Store</span>
+    </p>
+
+    <h1 class="text-3xl font-bold text-center mb-8">🎨 Theme Store</h1>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {% for theme in themes %}
+        <div class="bg-white rounded-xl shadow-md p-4 dark:bg-gray-800">
+            {% if theme.preview_image %}
+                <img src="{{ theme.preview_image.url }}" alt="{{ theme.name }}" class="h-32 w-full rounded-lg mb-4 object-cover">
+            {% else %}
+                <div class="h-32 w-full rounded-lg mb-4 bg-gray-300 dark:bg-gray-700"></div>
+            {% endif %}
+            <h2 class="text-xl font-semibold">{{ theme.name }}</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-300">{{ theme.description }}</p>
+            <div class="mt-4 flex justify-between items-center">
+                {% if theme.id in owned_ids %}
+                    {% if theme.id == active_theme_id %}
+                        <span class="text-green-600 font-bold">Activated</span>
+                    {% else %}
+                        <form method="post" action="{% url 'activate_theme' theme.id %}">
+                            {% csrf_token %}
+                            <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-xl">Activate</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <form method="post" action="{% url 'buy_theme' theme.id %}">
+                        {% csrf_token %}
+                        <button class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded-xl">Buy - {{ theme.price }} coins</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

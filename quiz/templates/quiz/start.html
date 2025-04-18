@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Quiz Page{% endblock%}
+{% block content %}
+<div class="bg-gradient-to-br from-white to-blue-50 dark:from-gray-900 dark:to-gray-800 min-h-screen py-16 px-4">
+    <div class="container mx-auto text-center">
+        <h1 class="text-5xl font-bold mb-8">
+            Ready to Start the <span class="text-yellow-300">{{ type.name }}</span> Quiz?
+        </h1>
+        <p class="text-lg mb-8">
+            Enter your name to begin. <span class="text-yellow-400">50 coins</span> required to start!
+        </p>
+
+        <div class="max-w-lg mx-auto bg-bgcolor p-8 rounded-lg shadow-2xl relative">
+            <div class="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-600 opacity-10 rounded-lg pointer-events-none"></div>
+            
+            {% if messages %}
+                <div class="mb-6">
+                    {% for message in messages %}
+                        <div class="p-4 my-2 rounded  
+                            {% if message.tags == 'error' %}bg-red-500
+                            {% elif message.tags == 'success' %}bg-green-500
+                            {% else %}bg-blue-500{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST" class="relative z-10 text-black ">
+                {% csrf_token %}
+                <div class="mb-6">
+                    <label for="id_username" class="block text-lg font-semibold text-white mb-2">
+                        Your Name:
+                    </label>
+                    {{ form.username }}
+                </div>
+                <button type="submit" 
+                    class="w-full bg-blue-700 text-white font-bold py-3 rounded-full shadow-lg 
+                    hover:shadow-2xl transition-transform transform hover:bg-blue-900 focus:outline-none focus:ring-4 focus:ring-purple-300">
+                    Start Quiz
+                </button>
+            </form>
+        </div>
+
+        <a href="{% url 'quiz_home' %}" 
+           class="mt-8 inline-block  text-lg hover:text-yellow-400 transition-colors">
+            ← Back to Home
+        </a>
+    </div>
+</div>
+{% endblock %}

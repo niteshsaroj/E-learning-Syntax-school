@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Frontend compiler{% endblock%}
+{% block content %}
+
+<p class="text-sm p-5"><a href="{% url 'compiler' %}">🔙 Back to Code Editor</a> > Frontend Editor</p>
+
+<section class="p-4 md:p-16">
+
+    <main class="flex justify-center items-center pb-6">
+        <h1 class="text-3xl md:text-6xl font-extrabold text-blue-600 dark:text-blue-400 mb-4 text-center animate-fadeIn">
+            💻 Frontend Code Editor
+        </h1>
+    </main>
+
+    <div class="flex flex-col md:flex-row w-full h-auto md:h-[85vh] gap-4">
+        <!-- Code Editor Panel -->
+        <div class="editor-panel w-full md:w-1/2 p-2 flex flex-col  overflow-auto">
+            <div class="flex-1 flex flex-col space-y-4">
+                <div>
+                    <h2 class="text-md font-bold mb-1 text-orange-500">HTML</h2>
+                    <textarea id="html-code" class="w-full min-h-[100px] md:min-h-[120px]"></textarea>
+                </div>
+                <div>
+                    <h2 class="text-md font-bold mb-1 text-blue-300">CSS</h2>
+                    <textarea id="css-code" class="w-full min-h-[100px] md:min-h-[120px]"></textarea>
+                </div>
+                <div>
+                    <h2 class="text-md font-bold mb-1 text-yellow-400">JavaScript</h2>
+                    <textarea id="js-code" class="w-full min-h-[100px] md:min-h-[120px]"></textarea>
+                </div>
+            </div>
+
+            <button onclick="downloadCode()" class="mt-4 p-3 bg-blue-600 hover:bg-blue-700 text-white rounded w-full text-sm">
+                ⬇️ Download Code
+            </button>
+        </div>
+
+        <!-- Live Preview Panel -->
+        <div class="preview-panel w-full md:w-1/2 p-2 flex flex-col min-h-[300px] md:min-h-0">
+            <h2 class="text-md font-bold mb-2">Live Preview</h2>
+            <iframe id="preview" class="w-full flex-1 min-h-[250px] md:h-full border rounded bg-white"></iframe>
+        </div>
+    </div>
+
+</section>
+
+<script>
+    function createEditor(id, mode) {
+        return CodeMirror.fromTextArea(document.getElementById(id), {
+            mode: mode,
+            theme: "dracula",
+            lineNumbers: true,
+            autoCloseTags: true,
+            autoCloseBrackets: true,
+        });
+    }
+
+    let htmlEditor = createEditor("html-code", "xml");
+    let cssEditor = createEditor("css-code", "css");
+    let jsEditor = createEditor("js-code", "javascript");
+
+    function updatePreview() {
+        const html = htmlEditor.getValue();
+        const css = `<style>${cssEditor.getValue()}</style>`;
+        const js = `<script>${jsEditor.getValue()}</scr` + "ipt>";
+
+        const previewFrame = document.getElementById("preview").contentWindow.document;
+        previewFrame.open();
+        previewFrame.write(html + css + js);
+        previewFrame.close();
+    }
+
+    function downloadCode() {
+        const html = htmlEditor.getValue();
+        const css = cssEditor.getValue();
+        const js = jsEditor.getValue();
+
+        const content = `<!DOCTYPE html>
+<html>
+<head>
+    <style>${css}</style>
+</head>
+<body>
+    ${html}
+    <script>${js}<\/script>
+</body>
+</html>`;
+
+        const blob = new Blob([content], { type: "text/html" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "code.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+
+    htmlEditor.on("change", updatePreview);
+    cssEditor.on("change", updatePreview);
+    jsEditor.on("change", updatePreview);
+
+    updatePreview();
+</script>
+{% endblock %}

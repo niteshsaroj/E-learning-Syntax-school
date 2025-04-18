@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Syntax Store{% endblock %}
+
+{% block content %}
+<section class="min-h-screen  py-16 px-6">
+  <div class="max-w-6xl mx-auto text-center mb-12">
+    <h1 class="text-4xl md:text-5xl font-bold mb-4">Welcome to the <span class="text-blue-400">Syntax Store</span></h1>
+    <p class=" text-lg">Boost your experience with premium themes and developer resources.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-5xl mx-auto">
+    <!-- Source Code Store Card -->
+    <div class=" rounded-2xl shadow-lg p-8 hover:scale-[1.02] transition-all duration-300">
+      <div class="flex items-center gap-4 mb-4">
+        <img src="{% static 'images/com.png' %}" alt="Source Code" class="w-12 h-12">
+        <h2 class="text-2xl font-semibold">Developer Components</h2>
+      </div>
+      <p class=" mb-6">Browse and purchase reusable components like Navbars, Loaders, Contact Forms, and more to power up your web projects.</p>
+      <a href="{% url 'shop' %}" class="inline-block bg-blue-500 hover:bg-blue-600 transition text-white font-semibold px-6 py-3 rounded-xl shadow-lg">Explore Components</a>
+    </div>
+
+    <!-- Theme Store Card -->
+    <div class="bg-gray-600 rounded-2xl shadow-lg p-8 hover:scale-[1.02] transition-all duration-300">
+      <div class="flex items-center gap-4 mb-4">
+        <img src="{% static 'images/the.png' %}" alt="Themes" class="w-12 h-12">
+        <h2 class="text-2xl font-semibold">UI Themes</h2>
+      </div>
+      <p class="text-gray-300 mb-6">Customize the look and feel of your learning space with beautiful themes. Use your coins to unlock and activate them instantly.</p>
+      <a href="{% url 'theme_store' %}" class="inline-block bg-purple-500 hover:bg-purple-600 transition text-white font-semibold px-6 py-3 rounded-xl shadow-lg">Browse Themes</a>
+    </div>
+  </div>
+
+  <!-- Footer Padding -->
+  <div class="mt-20 text-center text-gray-500">
+    More items and themes coming soon to power up your journey.
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Quiz Result{% endblock%}
+{% block content %}
+<div class="flex justify-center items-center min-h-screen bg-gradient-to-br from-gray-100 to-gray-300 dark:from-gray-800 dark:to-gray-900 ">
+    <div class="w-full bg-white dark:bg-gray-800 p-10">
+        
+        <!-- Header Section -->
+        <div class="text-center mb-10">
+            <h1 class="text-5xl font-extrabold bg-gradient-to-r from-blue-500 to-indigo-500 bg-clip-text text-transparent mb-4">
+                Quiz Results
+            </h1>
+            <p class="text-xl text-gray-700 dark:text-gray-300 mb-2">
+                Congratulations, <span class="font-semibold text-blue-600 dark:text-blue-400">{{ result.username }}</span>!
+            </p>
+            <p class="text-lg text-gray-600 dark:text-gray-400">
+                Quiz Category: <span class="font-medium">{{ type.name }}</span>
+            </p>
+        </div>
+
+        <!-- Result Display Card -->
+        <div class="bg-gradient-to-r from-blue-500 to-indigo-500 p-8 rounded-2xl shadow-xl mb-10 text-white">
+            <h2 class="text-4xl font-bold mb-2">
+                Your Score: <span class="text-yellow-300">{{ result.score }}/20</span>
+            </h2>
+            {% if not failed %}
+                <p class="text-lg font-medium">
+                    🎉 Awesome! You've earned a certificate!
+                </p>
+            {% else %}
+                <p class="text-lg font-medium">
+                    You need at least 16/20 to earn a certificate. Keep trying!
+                </p>
+            {% endif %}
+        </div>
+
+        <!-- Certificate Preview & Download Button -->
+        {% if certificate_image %}
+            <div class="bg-white dark:bg-gray-700 p-8  text-center mb-10">
+                <h2 class="text-3xl font-semibold text-gray-800 dark:text-white mb-6">
+                    Certificate Preview
+                </h2>
+                <div class="flex justify-center mb-6">
+                    <img src="data:image/png;base64,{{ certificate_image }}" 
+                         alt="Certificate Preview" 
+                         class="w-80 h-auto border-4 border-gray-200 dark:border-gray-600 shadow-md rounded-lg transition-transform transform hover:scale-105">
+                </div>
+                <a href="{% url 'download_certificate' username=username quiz_type=type.name score=score %}" 
+                   class="inline-block bg-gradient-to-r from-green-400 to-green-600 text-lg font-semibold px-8 py-3 rounded-full shadow-lg 
+                   hover:shadow-xl transition-transform transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-300">
+                    📄 Download Certificate
+                </a>
+            </div>
+        {% endif %}
+
+        <!-- Back to Home Button -->
+        <div class="text-center">
+            <a href="{% url 'quiz_home' %}" 
+               class="inline-block text-lg font-semibold text-blue-600 dark:text-blue-400 hover:underline transition-colors">
+                ← Back to Quiz Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
