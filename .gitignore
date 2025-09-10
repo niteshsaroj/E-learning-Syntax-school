@@ -1,3 +1,5 @@
 .venv/
-
-/media/lesson_videos/
+node_modules/
+media/
+theme/
+db.sqlite3
