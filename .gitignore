@@ -1,5 +1,5 @@
 .venv/
-node_modules/
-media/
-theme/
-db.sqlite3/
+node_modules
+media
+theme
+db.sqlite3
